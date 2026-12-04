@@ -16,6 +16,10 @@ Linux・macOSでは`./mvnw package`を使います。特定のモジュールだ
 | Epsilon-Prism（三人打ち） | `epsilon-prism-3p/target/epsilon-prism-3p-1.0-SNAPSHOT-all.jar` |
 | Epsilon AI レビュアー | `epsilon-reviewer/backend/target/epsilon-reviewer-1.0-SNAPSHOT-all.jar` |
 
+## Dev Container
+
+VS CodeとDev Containers拡張機能、Dockerを用意し、リポジトリをコンテナで開いてください。JDK 21、Node.js 24、CMake、C++コンパイラーを含み、コンテナ作成後にレビュアーのNode.js依存関係をインストールします。
+
 <details>
 <summary>AMD GPUを使う場合（Linux / ROCm）</summary>
 
