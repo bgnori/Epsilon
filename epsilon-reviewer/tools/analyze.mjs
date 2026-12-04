@@ -7,7 +7,7 @@ const SERVER = "http://127.0.0.1:8080";
 const RECORD_LIMIT = 16 * 1024 * 1024;
 const POLL_INTERVAL = 750;
 
-export async function analyze(file, server = SERVER) {
+export async function analyze(file, output = `${file}.epsilon-reviewer.json`, server = SERVER) {
   const record = await readFile(file);
   if (record.length > RECORD_LIMIT)
     throw new Error("牌譜ファイルは16 MiB以下にしてください。");
@@ -71,18 +71,17 @@ export async function analyze(file, server = SERVER) {
     }
   }
   const result = await request(`/api/results/${encodeURIComponent(resultId)}`);
-  const output = `${file}.epsilon-reviewer.json`;
   await writeFile(output, `${JSON.stringify(result, null, 2)}\n`, { flag: "wx" });
   return output;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (process.argv.length !== 3 || process.argv[2] === "--help") {
-    console.error("使い方: node tools/analyze.mjs <牌譜ファイル>");
+  if (process.argv.length < 3 || process.argv.length > 4 || process.argv[2] === "--help") {
+    console.error("使い方: node tools/analyze.mjs <牌譜ファイル> [出力ファイル]");
     process.exitCode = process.argv[2] === "--help" && process.argv.length === 3 ? 0 : 1;
   } else {
     try {
-      console.log(`解析結果を保存しました: ${await analyze(process.argv[2])}`);
+      console.log(`解析結果を保存しました: ${await analyze(process.argv[2], process.argv[3])}`);
     } catch (error) {
       console.error(`解析できませんでした: ${error.message}`);
       process.exitCode = 1;

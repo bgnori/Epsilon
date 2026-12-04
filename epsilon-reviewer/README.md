@@ -33,10 +33,10 @@ npm run server
 上記のローカルサーバーを起動した状態で、`epsilon-reviewer`ディレクトリから実行します。
 
 ```bash
-node tools/analyze.mjs /path/to/record.json
+node tools/analyze.mjs /path/to/record.json /path/to/result.json
 ```
 
-牌譜の人数に合う既定モデルを選び、なければ利用可能な最初のモデルを使います。結果は牌譜のパスに`.epsilon-reviewer.json`を付けたファイルに保存します。同名のファイルは上書きしません。サーバーに保存される結果はブラウザーとは別のオーナーに属します。
+牌譜の人数に合う既定モデルを選び、なければ利用可能な最初のモデルを使います。出力ファイルを省略すると、牌譜のパスに`.epsilon-reviewer.json`を付けたファイルに保存します。同名のファイルは上書きしません。サーバーに保存される結果はブラウザーとは別のオーナーに属します。
 
 <div align="center">
 

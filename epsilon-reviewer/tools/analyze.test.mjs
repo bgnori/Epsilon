@@ -47,7 +47,7 @@ async function fixture(t, { seats = 4, models, defaults, job } = {}) {
 
 test("imports a record, uses the matching default model and saves its result", async (t) => {
   const { file, calls, server } = await fixture(t);
-  const output = await analyze(file, server);
+  const output = await analyze(file, undefined, server);
   assert.equal(output, `${file}.epsilon-reviewer.json`);
   assert.deepEqual(JSON.parse(await readFile(output, "utf8")), { format: 6, rounds: [] });
   assert.equal(calls.find((call) => call.path === "/api/records").body, "record bytes");
@@ -57,7 +57,7 @@ test("imports a record, uses the matching default model and saves its result", a
     recordId: "record-id", modelId: "default", revision: "2",
   });
   assert.equal(calls.find((call) => call.path === "/api/results/result-id").cookie, request.cookie);
-  await assert.rejects(analyze(file, server), { code: "EEXIST" });
+  await assert.rejects(analyze(file, undefined, server), { code: "EEXIST" });
   assert.deepEqual(JSON.parse(await readFile(output, "utf8")), { format: 6, rounds: [] });
 });
 
@@ -70,7 +70,7 @@ test("falls back to the first available model for the record's player count", as
   const { file, calls, server } = await fixture(t, {
     seats: 3, models, defaults: [{ modelId: "unavailable", revision: "2" }],
   });
-  await analyze(file, server);
+  await analyze(file, undefined, server);
   assert.equal(JSON.parse(calls.find((call) => call.path === "/api/analyses").body).modelId, "three");
 });
 
@@ -78,7 +78,7 @@ test("polls until an analysis completes", async (t) => {
   const { file, calls, server } = await fixture(t, {
     job: [{ status: "running" }, { status: "completed", resultId: "result-id" }],
   });
-  await analyze(file, server);
+  await analyze(file, undefined, server);
   assert.equal(calls.filter((call) => call.path === "/api/jobs/job-id").length, 2);
 });
 
@@ -86,12 +86,21 @@ test("reports a failed analysis without creating a result file", async (t) => {
   const { file, server } = await fixture(t, {
     job: { status: "failed", error: { message: "The model is not available." } },
   });
-  await assert.rejects(analyze(file, server), /The model is not available/);
+  await assert.rejects(analyze(file, undefined, server), /The model is not available/);
   await assert.rejects(readFile(`${file}.epsilon-reviewer.json`), { code: "ENOENT" });
 });
 
 test("reports when no model supports the record's player count", async (t) => {
   const { file, calls, server } = await fixture(t, { seats: 3 });
-  await assert.rejects(analyze(file, server), /3人打ち/);
+  await assert.rejects(analyze(file, undefined, server), /3人打ち/);
   assert.equal(calls.some((call) => call.path === "/api/analyses"), false);
+});
+
+test("saves to the specified path without overwriting existing files", async (t) => {
+  const { file, server } = await fixture(t);
+  const output = join(file, "..", "custom result.json");
+  assert.equal(await analyze(file, output, server), output);
+  assert.deepEqual(JSON.parse(await readFile(output, "utf8")), { format: 6, rounds: [] });
+  await assert.rejects(analyze(file, output, server), { code: "EEXIST" });
+  assert.deepEqual(JSON.parse(await readFile(output, "utf8")), { format: 6, rounds: [] });
 });
